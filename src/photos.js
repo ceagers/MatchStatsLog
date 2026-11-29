@@ -645,6 +645,98 @@ export function buildSeasonPhotos(seasonName, division, matchesCounted, players)
   }));
 }
 
+// --- Team stats ---------------------------------------------------------------
+// The Team Stats table as one picture per section — League first, then the cup
+// competitions — the titles across the top and every figure in one row beneath,
+// under the division filter it was read with.
+
+const TEAM_STAT_ROWS = [
+  { key: 'matches', label: 'Matches' },
+  { key: 'wins', label: 'Wins' },
+  { key: 'draws', label: 'Draws' },
+  { key: 'losses', label: 'Losses' },
+  { key: 'goalsFor', label: 'Goals For' },
+  { key: 'goalsAgainst', label: 'Goals Against' },
+  { key: 'difference', label: 'Goal Difference' },
+];
+
+export function buildTeamStatsPhotos(seasonName, division, sections) {
+  const labelCy = 30;
+  const cardY = labelCy + 13;
+  const headerH = 38;
+  const rowH = 46;
+  const cardH = 8 + headerH + rowH + 8;
+  const height = cardY + cardH + 46;
+  const left = 28;
+  const right = TW - 28;
+  const colW = (right - left) / TEAM_STAT_ROWS.length;
+
+  return (Array.isArray(sections) ? sections : []).map((section) => {
+    const { canvas, ctx } = makeWideCtx(height);
+
+    sectionLabel(
+      ctx,
+      `${section.label} — ${division || 'All'} (${section.matches} ${
+        section.matches === 1 ? 'match' : 'matches'
+      })`,
+      labelCy
+    );
+    card(ctx, cardY, cardH, 20, TW - 40);
+
+    // Titles across the top, two words over two lines; the figures in one row
+    // under the hairline.
+    ctx.textAlign = 'center';
+    TEAM_STAT_ROWS.forEach((row, i) => {
+      const cx = left + colW * i + colW / 2;
+      const words = row.label.split(' ');
+      const lines = words.length > 1 ? 2 : 1;
+      const lineH = 12;
+      const firstCy = cardY + 8 + headerH / 2 - ((lines - 1) * lineH) / 2;
+      ctx.font = font(10, 600);
+      ctx.fillStyle = SECONDARY;
+      words.forEach((w, wi) => {
+        ctx.fillText(w, cx, firstCy + wi * lineH);
+      });
+    });
+
+    const headerLineY = cardY + 8 + headerH;
+    hairline(ctx, left, headerLineY, right - left);
+
+    TEAM_STAT_ROWS.forEach((row, i) => {
+      const cx = left + colW * i + colW / 2;
+      const value =
+        row.key === 'difference'
+          ? section.difference > 0
+            ? `+${section.difference}`
+            : String(section.difference)
+          : String(section[row.key]);
+      ctx.font = font(17, 600);
+      ctx.fillStyle = TEXT;
+      ctx.fillText(value, cx, headerLineY + rowH / 2);
+    });
+    ctx.textAlign = 'left';
+
+    // A hairline between the columns, as a spreadsheet draws them.
+    ctx.strokeStyle = HAIRLINE;
+    ctx.lineWidth = 0.5;
+    for (let i = 1; i < TEAM_STAT_ROWS.length; i++) {
+      const x = left + colW * i;
+      ctx.beginPath();
+      ctx.moveTo(x, cardY + 4);
+      ctx.lineTo(x, cardY + cardH - 4);
+      ctx.stroke();
+    }
+
+    seasonFooter(ctx, height, seasonName);
+    return {
+      title: `${section.label} Stats`,
+      name: `${section.label} Stats.png`,
+      canvas,
+      dataUrl: canvas.toDataURL('image/png'),
+    };
+  });
+}
+
 // One player's season as two pictures: the totals, then the match-by-match
 // table (with the date under each opposition name). trainingPct is the
 // Training % tile from the screen — null when no sessions are saved.

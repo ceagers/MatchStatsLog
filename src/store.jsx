@@ -1438,3 +1438,106 @@ export function computeSeasonStats(records, options = {}) {
   });
   return { players, matchesCounted };
 }
+
+// --- Team totals --------------------------------------------------------------
+// The season's results rolled up into one section per match type from the
+// Match Info screen — League first, then the cups. "Home or Away" and "Result"
+// are read together: the result is written home side first, so 3-1 at home and
+// 1-3 away are both wins for the coach's team.
+//
+// A result that cannot be read ("", "3", "Postponed") still counts as a match
+// played, but adds nothing to the wins, draws, losses or goals. A match with no
+// Home or Away is read as a home game, and one with no Type falls into its own
+// "No Type" section after the listed ones.
+export function parseResultScore(result) {
+  const m = /^\s*(\d+)\s*[-–—:]\s*(\d+)\s*$/.exec(
+    typeof result === 'string' ? result : ''
+  );
+  return m ? { home: Number(m[1]), away: Number(m[2]) } : null;
+}
+
+export function computeTeamStats(records, types) {
+  const sections = [];
+  const byType = new Map();
+  const add = (label) => {
+    const section = {
+      key: label.toLowerCase(),
+      label,
+      matches: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      difference: 0,
+      unread: 0,
+    };
+    byType.set(section.key, section);
+    sections.push(section);
+    return section;
+  };
+
+  // The match types from Settings, in their own order, as listed even when the
+  // season has no game in them yet.
+  const listed = [];
+  (Array.isArray(types) ? types : []).forEach((t) => {
+    const label = typeof t === 'string' ? t.trim() : '';
+    if (!label) return;
+    const key = label.toLowerCase();
+    if (listed.includes(key)) return;
+    listed.push(key);
+    add(label);
+  });
+
+  const typeOf = (match) =>
+    match && typeof match.type === 'string' ? match.type.trim() : '';
+  const keyOf = (match) => typeOf(match).toLowerCase() || '__none';
+
+  // Types a match carries that Settings does not list — alphabetically, then
+  // the untyped games last, in their own section.
+  const extras = new Map();
+  let untyped = false;
+  (Array.isArray(records) ? records : []).forEach((r) => {
+    const match = r && r.match;
+    if (!match) return;
+    const label = typeOf(match);
+    if (!label) {
+      untyped = true;
+      return;
+    }
+    const key = keyOf(match);
+    if (listed.includes(key) || extras.has(key)) return;
+    extras.set(key, label);
+  });
+  [...extras.keys()]
+    .sort((a, b) => extras.get(a).localeCompare(extras.get(b)))
+    .forEach((k) => add(extras.get(k)));
+  if (untyped) add('No Type');
+
+  (Array.isArray(records) ? records : []).forEach((r) => {
+    const match = r && r.match;
+    if (!match) return;
+    const section = byType.get(keyOf(match));
+    if (!section) return;
+
+    section.matches += 1;
+    const score = parseResultScore(match.result);
+    if (!score) {
+      section.unread += 1;
+      return;
+    }
+    const atHome = match.homeAway !== 'Away';
+    const goalsFor = atHome ? score.home : score.away;
+    const goalsAgainst = atHome ? score.away : score.home;
+    section.goalsFor += goalsFor;
+    section.goalsAgainst += goalsAgainst;
+    if (goalsFor > goalsAgainst) section.wins += 1;
+    else if (goalsFor < goalsAgainst) section.losses += 1;
+    else section.draws += 1;
+  });
+
+  sections.forEach((s) => {
+    s.difference = s.goalsFor - s.goalsAgainst;
+  });
+  return sections;
+}

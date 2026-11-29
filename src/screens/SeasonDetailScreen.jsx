@@ -14,6 +14,7 @@ import {
 } from '../store.jsx';
 import MatchSummary from '../components/MatchSummary.jsx';
 import PlayerTotals from '../components/PlayerTotals.jsx';
+import TeamStats from '../components/TeamStats.jsx';
 import PlayerSeasonScreen from './PlayerSeasonScreen.jsx';
 import ExportSheet from '../components/ExportSheet.jsx';
 import PhotosSheet from '../components/PhotosSheet.jsx';
@@ -40,7 +41,7 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
     updateSavedMatch,
   } = useMatch();
 
-  const [seg, setSeg] = useState(0);
+  const [seg, setSeg] = useState(1); // 0 Team Stats, 1 Matches, 2 Players
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState([]);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -289,7 +290,7 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
         className="top-0 sticky"
         left={<NavbarBackLink text="Season" onClick={onBack} />}
         right={
-          seg === 0 && matches.length > 0 ? (
+          seg === 1 && matches.length > 0 ? (
             <Link
               navbar
               onClick={() => {
@@ -310,10 +311,11 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
               active={seg === 0}
               onClick={() => {
                 haptic('tick');
+                exitSelect();
                 setSeg(0);
               }}
             >
-              Matches ({matches.length})
+              Team Stats
             </SegmentedButton>
             <SegmentedButton
               strong
@@ -321,8 +323,19 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
               active={seg === 1}
               onClick={() => {
                 haptic('tick');
-                exitSelect();
                 setSeg(1);
+              }}
+            >
+              Matches ({matches.length})
+            </SegmentedButton>
+            <SegmentedButton
+              strong
+              rounded
+              active={seg === 2}
+              onClick={() => {
+                haptic('tick');
+                exitSelect();
+                setSeg(2);
               }}
             >
               Players
@@ -332,6 +345,17 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
       />
 
       {seg === 0 && (
+        <TeamStats
+          season={season}
+          matches={matches}
+          onPhotos={(list) => {
+            setPhotosData(list);
+            setPhotosOpen(true);
+          }}
+        />
+      )}
+
+      {seg === 1 && (
         <>
           {selectMode && (
             <Block className="!mb-2 flex items-center justify-between">
@@ -483,7 +507,7 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
         </>
       )}
 
-      {seg === 1 && (
+      {seg === 2 && (
         <PlayerTotals
           season={season}
           matches={matches}
