@@ -304,10 +304,11 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
           ) : undefined
         }
         subnavbar={
-          <Segmented strong rounded className="mx-4 mb-2">
+          <Segmented strong rounded className="mx-4 mb-2 h-auto!">
             <SegmentedButton
               strong
               rounded
+              className="h-11! leading-tight"
               active={seg === 0}
               onClick={() => {
                 haptic('tick');
@@ -320,6 +321,7 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
             <SegmentedButton
               strong
               rounded
+              className="h-11! leading-tight"
               active={seg === 1}
               onClick={() => {
                 haptic('tick');
@@ -331,6 +333,7 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
             <SegmentedButton
               strong
               rounded
+              className="h-11! leading-tight"
               active={seg === 2}
               onClick={() => {
                 haptic('tick');
