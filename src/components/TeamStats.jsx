@@ -111,6 +111,12 @@ export default function TeamStats({ season, matches, onPhotos }) {
         </div>
       )}
 
+      {sections.length === 0 && (
+        <Block strong inset className="text-center text-gray-500 dark:text-gray-400">
+          No matches {division ? `in ${division}` : 'in this season'} yet.
+        </Block>
+      )}
+
       {sections.map((section) => (
         <div key={section.key}>
           <BlockTitle className="mb-2">
@@ -162,37 +168,42 @@ export default function TeamStats({ season, matches, onPhotos }) {
         </div>
       ))}
 
-      <Block className="!mt-2 text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
-        Counted from the saved matches in this season, from the Type chosen on
-        each match&apos;s Match Info screen — League, Cup, League Cup and County
-        Cup as listed in Settings. Home or Away and Result are read together: the
-        result is written home side first, so 3-1 at home and 1-3 away are both
-        wins, and the goals before the dash are yours at home, after it away. A
-        match without Home or Away counts as a home game; one whose result cannot
-        be read still counts in Matches, but not in Wins, Draws, Losses or the
-        goals. The division picked at the top narrows every section — All counts
-        every game in the season.
-      </Block>
+      {sections.length > 0 && (
+        <>
+          <Block className="!mt-2 text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
+            Counted from the saved matches in this season, from the Type chosen on
+            each match&apos;s Match Info screen — League, Cup, League Cup and County
+            Cup as listed in Settings. Home or Away and Result are read together: the
+            result is written home side first, so 3-1 at home and 1-3 away are both
+            wins, and the goals before the dash are yours at home, after it away. A
+            match without Home or Away counts as a home game; one whose result cannot
+            be read still counts in Matches, but not in Wins, Draws, Losses or the
+            goals. Total adds up every competition below it; the division picked at
+            the top narrows them all — All counts every game in the season. A
+            competition with no games played is left out.
+          </Block>
 
-      <BlockTitle className="mt-2">Export</BlockTitle>
-      <List strong inset>
-        <ListButton
-          onClick={() => {
-            haptic('archived');
-            onPhotos(buildTeamStatsPhotos(season.name, division, sections));
-          }}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Icon name="camera" size={20} />
-            Export To Photos
-          </span>
-        </ListButton>
-      </List>
-      <Block className="!mt-1 text-[12px] text-gray-500 dark:text-gray-400">
-        One picture per section — League first, then the cups — exactly as the
-        tables read, with the division picked at the top. Save them to your camera
-        roll or share them from the sheet.
-      </Block>
+          <BlockTitle className="mt-2">Export</BlockTitle>
+          <List strong inset>
+            <ListButton
+              onClick={() => {
+                haptic('archived');
+                onPhotos(buildTeamStatsPhotos(season.name, division, sections));
+              }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Icon name="camera" size={20} />
+                Export To Photos
+              </span>
+            </ListButton>
+          </List>
+          <Block className="!mt-1 text-[12px] text-gray-500 dark:text-gray-400">
+            One picture per section — Total first, then each competition with games
+            in it — exactly as the tables read, with the division picked at the top.
+            Save them to your camera roll or share them from the sheet.
+          </Block>
+        </>
+      )}
     </>
   );
 }

@@ -1539,5 +1539,35 @@ export function computeTeamStats(records, types) {
   sections.forEach((s) => {
     s.difference = s.goalsFor - s.goalsAgainst;
   });
-  return sections;
+
+  // Only the competitions the season actually has games in appear — a section
+  // with nothing played is left out — and the Total folds every game of the
+  // ones that do into a single line above them.
+  const played = sections.filter((s) => s.matches > 0);
+  if (!played.length) return [];
+
+  const total = {
+    key: '__total',
+    label: 'Total',
+    matches: 0,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    goalsFor: 0,
+    goalsAgainst: 0,
+    difference: 0,
+    unread: 0,
+  };
+  played.forEach((s) => {
+    total.matches += s.matches;
+    total.wins += s.wins;
+    total.draws += s.draws;
+    total.losses += s.losses;
+    total.goalsFor += s.goalsFor;
+    total.goalsAgainst += s.goalsAgainst;
+    total.unread += s.unread;
+  });
+  total.difference = total.goalsFor - total.goalsAgainst;
+
+  return [total, ...played];
 }
