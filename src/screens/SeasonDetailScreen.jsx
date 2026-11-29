@@ -303,8 +303,12 @@ export default function SeasonDetailScreen({ season, onNavigate, onBack }) {
             </Link>
           ) : undefined
         }
+        // The default subnavbar (h-14) is shorter than the pills need, so they
+        // were overflowing upwards into the Select pill. A taller strip lets
+        // them sit centred, clear of the navbar row above and the list below.
+        subnavbarClassName="h-16!"
         subnavbar={
-          <Segmented strong rounded className="mx-4 mb-2 h-auto!">
+          <Segmented strong rounded className="mx-4 h-auto!">
             <SegmentedButton
               strong
               rounded
