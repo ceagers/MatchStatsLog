@@ -80,6 +80,8 @@ export default function InGameScreen() {
     });
     setAssist('');
     setNotes('');
+    // The next goal starts on the clock again, unless the coach turns it off.
+    setFollowClock(true);
     showToast('Goal saved');
   };
 

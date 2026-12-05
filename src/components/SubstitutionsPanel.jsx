@@ -181,6 +181,8 @@ export function useSubstitutions({ onModalOpen } = {}) {
     setOnPicks(defaultPicks(nextPool));
     setOffPicks(blankPicks());
     setNotes('');
+    // The next batch starts on the clock again, unless the coach turns it off.
+    setFollowClock(true);
     showToast(
       filledPairs.length === 1
         ? 'Substitution saved'
